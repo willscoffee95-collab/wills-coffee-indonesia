@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#17181b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wills Kasir">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Wills Kasir Cipaisan</title>
+  <style>
+    :root{--red:#d41414;--dark:#17181b;--bg:#f4f5f7;--safe-top:env(safe-area-inset-top);--safe-bottom:env(safe-area-inset-bottom)}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    #app{position:fixed;inset:0;background:var(--bg);overflow:hidden}
+    #cashierFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:block}
+    #splash{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:
+      radial-gradient(circle at 25% 15%,rgba(255,255,255,.18),transparent 25%),
+      linear-gradient(150deg,#e11b22,#b20c12 72%,#820b10);transition:opacity .28s ease,visibility .28s ease}
+    #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+    .splash-card{text-align:center;color:#fff;padding:28px}
+    .splash-logo{width:150px;max-width:50vw;filter:drop-shadow(0 12px 28px rgba(0,0,0,.2))}
+    .splash-title{margin-top:18px;font-size:22px;font-weight:850;letter-spacing:-.04em}
+    .splash-sub{margin-top:5px;font-size:11px;opacity:.74}
+    .loader{width:30px;height:30px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;margin:22px auto 0;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #offline{position:absolute;z-index:30;left:12px;right:12px;top:calc(12px + var(--safe-top));display:none;align-items:center;justify-content:space-between;gap:10px;background:#17181b;color:#fff;padding:11px 13px;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.18);font-size:11px}
+    #offline.show{display:flex}
+    #reloadBtn{border:0;background:#fff;color:#17181b;border-radius:10px;padding:8px 11px;font-weight:800}
+    #installCard{position:absolute;z-index:40;left:14px;right:14px;bottom:calc(14px + var(--safe-bottom));display:none;background:rgba(255,255,255,.97);border:1px solid #ececef;border-radius:20px;padding:14px;box-shadow:0 18px 46px rgba(15,16,18,.18);backdrop-filter:blur(16px)}
+    #installCard.show{display:flex;align-items:center;gap:12px}
+    #installCard img{width:48px;height:48px;border-radius:13px}
+    .install-copy{min-width:0;flex:1}
+    .install-copy strong{display:block;font-size:13px;color:#18191c}
+    .install-copy span{display:block;margin-top:3px;font-size:10px;line-height:1.35;color:#777a82}
+    #installBtn{border:0;background:#d41414;color:#fff;border-radius:11px;padding:10px 12px;font-size:11px;font-weight:850}
+    #closeInstall{position:absolute;right:8px;top:5px;border:0;background:transparent;color:#999;font-size:18px}
+    @media (display-mode:standalone){#installCard{display:none!important}}
+  </style>
+</head>
+<body>
+<div id="app">
+  <iframe
+    id="cashierFrame"
+    title="Wills Kasir Cipaisan"
+    src="https://script.google.com/macros/s/AKfycbyOcJvoJm6CgFc-6Qv7mrAeG2N0FFt9b2XXz1w8iiuJP61I8_xqqcg9TJ9qmAJJE7mEIA/exec?app=kasir"
+    allow="clipboard-read; clipboard-write; fullscreen; autoplay"
+    referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+  <div id="splash">
+    <div class="splash-card">
+      <img class="splash-logo" src="icon-512.png" alt="Wills Coffee">
+      <div class="splash-title">Wills Kasir Cipaisan</div>
+      <div class="splash-sub">Menyiapkan aplikasi kasir…</div>
+      <div class="loader"></div>
+    </div>
+  </div>
+
+  <div id="offline">
+    <span>Koneksi internet terputus. Data Kasir membutuhkan koneksi.</span>
+    <button id="reloadBtn" type="button">Muat Ulang</button>
+  </div>
+
+  <div id="installCard">
+    <button id="closeInstall" aria-label="Tutup">×</button>
+    <img src="icon-192.png" alt="">
+    <div class="install-copy">
+      <strong>Pasang Wills Kasir</strong>
+      <span>Buka dari Home Screen tanpa address bar Chrome.</span>
+    </div>
+    <button id="installBtn" type="button">Pasang</button>
+  </div>
+</div>
+<script>
+  const TARGET_URL = "https://script.google.com/macros/s/AKfycbyOcJvoJm6CgFc-6Qv7mrAeG2N0FFt9b2XXz1w8iiuJP61I8_xqqcg9TJ9qmAJJE7mEIA/exec?app=kasir";
+  const frame = document.getElementById('cashierFrame');
+  const splash = document.getElementById('splash');
+  const offline = document.getElementById('offline');
+  const installCard = document.getElementById('installCard');
+  const installBtn = document.getElementById('installBtn');
+  let installPrompt = null;
+
+  function hideSplash() {
+    splash.classList.add('hide');
+  }
+  frame.addEventListener('load', () => setTimeout(hideSplash, 350));
+  setTimeout(hideSplash, 6500);
+
+  function syncOnlineState() {
+    offline.classList.toggle('show', !navigator.onLine);
+  }
+  window.addEventListener('online', () => {
+    syncOnlineState();
+    frame.src = TARGET_URL;
+  });
+  window.addEventListener('offline', syncOnlineState);
+  syncOnlineState();
+  document.getElementById('reloadBtn').addEventListener('click', () => frame.src = TARGET_URL);
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    if (!window.matchMedia('(display-mode: standalone)').matches) installCard.classList.add('show');
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    try { await installPrompt.userChoice; } catch(e) {}
+    installPrompt = null;
+    installCard.classList.remove('show');
+  });
+  document.getElementById('closeInstall').addEventListener('click', () => installCard.classList.remove('show'));
+  window.addEventListener('appinstalled', () => installCard.classList.remove('show'));
+
+  // Register shell-only service worker. The Apps Script page itself stays live/online.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
