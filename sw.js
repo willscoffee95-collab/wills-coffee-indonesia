@@ -1,5 +1,4 @@
-// Migration from the retired Cipaisan cashier PWA. No public-site caching.
-const OLD_CACHE='wills-kasir-cipaisan-shell-v1';
-self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{await caches.delete(OLD_CACHE);await self.clients.claim();await self.registration.unregister();})()));
-// Let all requests reach the network normally.
+// V3.4: public website PWA, network-first without stale cashier shell.
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await caches.delete('wills-kasir-cipaisan-shell-v1');await self.clients.claim();})()));
+self.addEventListener('fetch',e=>{if(e.request.mode==='navigate'&&new URL(e.request.url).origin===self.location.origin)e.respondWith(fetch(e.request).catch(()=>new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wills Coffee</title><body style="background:#d7000b;color:white;font:18px system-ui;padding:30px"><h1>Wills Coffee</h1><p>Koneksi internet diperlukan untuk melihat menu dan memesan.</p><button onclick="location.reload()">Muat ulang</button></body></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}})))});
