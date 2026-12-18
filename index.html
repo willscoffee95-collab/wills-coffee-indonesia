@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wills Coffee Indonesia | Kopi Daily, In This Economy</title>
 <meta name="description" content="Kopi asli seduhan mokapot, mulai Rp10.000. 11 outlet Wills Coffee di Purwakarta dan Cikampek. Lihat menu, cari outlet terdekat, pesan lewat WhatsApp, atau hadirkan Wills di acaramu.">
 <meta name="theme-color" content="#9E0009">
@@ -522,7 +522,7 @@ const $=id=>document.getElementById(id),rupiah=n=>'Rp'+Math.round(n).toLocaleStr
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const skus=new Map(groups.flatMap(g=>g.variants.map(v=>[v.code,{...v,name:g.name,cat:g.cat}])));
 let cat='Coffee',area='Semua',cart=new Map(),toastTimer;
-const openWA=url=>window.open(url,'_blank','noopener');
+const openWA=url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
 const svgUse=(id,cls='')=>`<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 function chips(id,values,selected,onPick){$(id).innerHTML=values.map(v=>`<button type="button" data-val="${esc(v)}" aria-pressed="${v===selected}">${esc(v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-val]');if(b)onPick(b.dataset.val)}}
 function renderMenu(){const term=$('menuSearch').value.trim().toLowerCase(),cats=['Coffee','Black Wills','Non Coffee','Botolan','Extra'];const items=groups.filter(g=>(term||cat==='Semua'||g.cat===cat)&&(g.name+' '+g.cat+' '+g.variants.map(v=>v.size).join(' ')).toLowerCase().includes(term));const multi=term||cat==='Semua';$('menuGrid').innerHTML=cats.map(c=>{const list=items.filter(g=>g.cat===c);if(!list.length)return '';return (multi?`<p class="cat-label">${c}</p>`:'')+list.map(g=>`<div class="row"><h3>${esc(g.name)}</h3>${svgUse('cup','ic')}<div class="prices">${g.variants.map(v=>`<button class="price" type="button" data-add="${v.code}" aria-label="Tambah ${esc(g.name)} ${v.size}, ${rupiah(v.price)}">${v.size==='Extra'?'Tambahan':v.size} <b>${rupiah(v.price)}</b></button>`).join('')}</div><button class="sq" type="button" data-add="${g.variants[0].code}" aria-label="Tambah ${esc(g.name)} ${g.variants[0].size} ke keranjang">${svgUse('cart')}</button></div>`).join('')}).join('');$('menuEmpty').hidden=items.length>0;chips('menuFilters',['Coffee','Black Wills','Non Coffee','Botolan','Extra','Semua'],term?'Semua':cat,v=>{cat=v;$('menuSearch').value='';renderMenu()})}
